@@ -26,3 +26,6 @@ db jansanwaad=>mohinimraut7@gmail.com =>mongodb atlast
 
 
 npm i pdfjs-dist@4.10.38
+-------------------------------------------------------
+Excel export
+npm install xlsx@^0.18.5
