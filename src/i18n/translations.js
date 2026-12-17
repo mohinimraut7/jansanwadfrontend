@@ -1049,7 +1049,8 @@ const translations = [
   ["Currently Ongoing", "सध्या सुरू"],
 
   // ── Navbar / navigation ──
-  ["Home", "मुख्यपृष्ठ"],
+  // ["Home", "मुख्यपृष्ठ"],
+  ["Home Page", "मुख्यपृष्ठ"],
   ["My Appointments", "माझ्या भेटी"],
   ["View My Appointments", "माझ्या भेटी बघा", "My Appointments बघा"],
   ["Book", "बुक करा"],

@@ -1,0 +1,32 @@
+// Subject Activity Log page — key: [English, मराठी]
+const subjectLogText = {
+  title: ["Subject Activity Log", "विषय कार्यवाही नोंद"],
+  subtitle: ["Date-wise record of every action and status change", "प्रत्येक कार्यवाही आणि स्थिती बदलाची तारखेनुसार नोंद"],
+  back: ["Back to Subjects", "विषयांकडे परत"],
+  refresh: ["Refresh", "रिफ्रेश करा"],
+  records: ["Activity Records", "कार्यवाही नोंदी"],
+  meetingNo: ["Meeting No", "सभा क्र."],
+  subjectId: ["Subject ID", "विषय आयडी"],
+  subjectNameLabel: ["Subject Name", "विषयाचे नाव"],
+  decision: ["Decision", "निर्णय"],
+  departments: ["Departments", "विभाग"],
+  currentAction: ["Action Taken", "केलेली कार्यवाही"],
+  date: ["Date", "दिनांक"],
+  time: ["Time", "वेळ"],
+  department: ["Department", "विभाग"],
+  action: ["Action", "कार्यवाही"],
+  from: ["Previous Status", "आधीची स्थिती"],
+  to: ["New Status", "नवीन स्थिती"],
+  by: ["Updated By", "बदल करणारे"],
+  created: ["Subject Added", "विषय जोडला"],
+  subjectName: ["Subject Name Changed", "विषयाचे नाव बदलले"],
+  subjectType: ["Subject Type Changed", "विषय प्रकार बदलला"],
+  decisionInMeeting: ["Decision Updated", "निर्णय अद्ययावत"],
+  tagTo: ["Department Assigned", "विभागाकडे पाठवले"],
+  actionTaken: ["Action Taken Updated", "कार्यवाही अद्ययावत"],
+  loading: ["Loading...", "लोड होत आहे..."],
+  empty: ["No activity recorded for this subject yet.", "या विषयावर अद्याप कोणतीही नोंद नाही."],
+  error: ["Could not load the activity log.", "कार्यवाही नोंद लोड झाली नाही."],
+};
+
+export default subjectLogText;

@@ -319,6 +319,12 @@ if (meetingInfo?.meetingTime) fd.append("meetingTime", meetingInfo.meetingTime);
   return ["Yes", "No"];
 };
 
+// ✅ Subject वर click → त्या विषयाचा Activity Log
+const openSubjectLog = (sub) => {
+  if (!sub.subjectId) { showToast("Subject ID missing", "error"); return; }
+  navigate(`/subjectactivitylog/${selectedMeetingId}/${encodeURIComponent(sub.subjectId)}`);
+};
+
 const openActionTakenModal = (sub) => {
   setActionTakenModal(sub);
   setActionTakenValue(sub.actionTaken || "");
@@ -502,6 +508,7 @@ const handleSaveActionTaken = async () => {
           text-decoration: none; transition: background 0.15s;
         }
         .sms-back-btn:hover { background: #e4f2e8; border-color: #1a7a4a; }
+        .sms-subject-link { background: none; border: none; padding: 0; font: inherit; color: #187484; text-align: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
       `}</style>
 
       <div className="sms-wrap" style={{ background: "#f0f4f0", minHeight: "100vh", padding: isMobile ? 12 : 24 }}>
@@ -600,7 +607,7 @@ const handleSaveActionTaken = async () => {
                           <button className="sms-btn-delete" onClick={() => setDeleteConfirm(realIdx)}>🗑️</button>
                         </div>
                       </div>
-                      <div className="sms-card-row"><span className="sms-card-label">Subject Name</span><span style={{ fontWeight: 600 }}>{sub.subjectName || "-"}</span></div>
+                      <div className="sms-card-row"><span className="sms-card-label">Subject Name</span><span style={{ fontWeight: 600 }}><button type="button" className="sms-subject-link" onClick={() => openSubjectLog(sub)}>{sub.subjectName || "-"}</button></span></div>
                       <div className="sms-card-row"><span className="sms-card-label">Subject Type</span><span className="sms-type-pill">{sub.subjectType || "-"}</span></div>
                       <div className="sms-card-row"><span className="sms-card-label">Decision</span><DecisionBadge val={sub.decisionInMeeting} /></div>
 
@@ -662,7 +669,7 @@ const handleSaveActionTaken = async () => {
                       <tr key={i}>
                         <td>{i + 1}</td>
                         <td><span className="sms-sub-id">{sub.subjectId || getSubjectId(meetingInfo?.meetingNumber, realIdx)}</span></td>
-                        <td style={{ maxWidth: 260, fontWeight: 600 }}>{sub.subjectName || "-"}</td>
+                        <td style={{ maxWidth: 260, fontWeight: 600 }}><button type="button" className="sms-subject-link" onClick={() => openSubjectLog(sub)}>{sub.subjectName || "-"}</button></td>
                         <td><span className="sms-type-pill">{sub.subjectType || "-"}</span></td>
                         <td><DecisionBadge val={sub.decisionInMeeting} /></td>
                         <td style={{ maxWidth: 180 }}>
