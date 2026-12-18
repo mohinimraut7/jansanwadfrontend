@@ -1109,6 +1109,8 @@ const [actionTakenLoading, setActionTakenLoading] = useState(false);
 const authUser     = getAuthUser();
 const userRole     = authUser?.role || "";
 const isFullAccess = FULL_ACCESS_ROLES.includes(userRole);
+// Meeting Department HO (उदा. @inw20) → Super Admin सारखे Add Subject + Edit (Subject PDF upload) करू शकतो
+const canManageSubjects = isFullAccess || isMeetingDepartment(authUser);
 // नगरसेवक (Mayor / Dy. Mayor नाही) → Subject Activity Log दाखवायचा नाही
 const hideSubjectLog = isPlainCorporator(authUser);
 
@@ -1628,7 +1630,7 @@ const handleSaveActionTaken = async () => {
             value={subjectSearch}
             onChange={e => setSubjectSearch(e.target.value)}
           />
-          {selectedMeetingId && isFullAccess && (
+          {selectedMeetingId && canManageSubjects && (
             <button className="sms-btn-primary" onClick={openAddModal} style={{ display: "flex", alignItems: "center", gap: 6 }}>
               + Add Subject
             </button>
@@ -1841,7 +1843,7 @@ const handleSaveActionTaken = async () => {
                             </div>
 
 
-                            {isFullAccess &&  <button className="sms-btn-edit" onClick={() => openEditModal(sub, realIdx)}>✏️ Edit</button>}
+                            {canManageSubjects &&  <button className="sms-btn-edit" onClick={() => openEditModal(sub, realIdx)}>✏️ Edit</button>}
                              {isFullAccess &&  <button className="sms-btn-delete" onClick={() => setDeleteConfirm(realIdx)}>🗑️ Delete</button>}
                           </div>
                         </td>

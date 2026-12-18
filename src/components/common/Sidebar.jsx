@@ -8295,7 +8295,7 @@ import logo from "../../assets/vvcmclogo.jpg";
 import { useSidebar } from "./SidebarContext";
 import LanguageToggle from "../../i18n/LanguageToggle";
 import { canSeeApplications } from "../../utils/roles";
-import { usesCorporatorHome } from "../../utils/corporatorRole";
+import { usesCorporatorHome, isMayorOrDeputy } from "../../utils/corporatorRole";
 
 const TEAL_FROM = "#187484";
 const TEAL_TO   = "#0d4f5c";
@@ -8591,7 +8591,7 @@ export default function Sidebar() {
                   <span className="sb-icon"><FiCalendar size={18}/></span><span className="sb-label">Meetings Subjects</span>
                 </NavLink>
               )} */}
-              {FULL_ACCESS_ROLES.includes(user?.role) && (
+              {(FULL_ACCESS_ROLES.includes(user?.role) || isMayorOrDeputy(user)) && (
                 <NavLink to="/availability" title="Availability" onClick={closeOnNavigate} className={({isActive})=>`sb-link${isActive?" active":""}`}>
                   <span className="sb-icon"><FiCalendar size={18}/></span><span className="sb-label">Availability</span>
                 </NavLink>
@@ -8604,17 +8604,17 @@ export default function Sidebar() {
                 </NavLink>
               )}
 
-              {FULL_ACCESS_ROLES.includes(user?.role) && (
+              {(FULL_ACCESS_ROLES.includes(user?.role) || isMayorOrDeputy(user)) && (
                 <NavLink to="/allapplicationcitizens" title="Appointment Applications" onClick={closeOnNavigate} className={({isActive})=>`sb-link${isActive?" active":""}`}>
                   <span className="sb-icon"><FiFileText size={18}/></span><span className="sb-label">Appointment Applications</span>
                 </NavLink>
               )}
-              {FULL_ACCESS_ROLES.includes(user?.role) && (
+              {(FULL_ACCESS_ROLES.includes(user?.role) || isMayorOrDeputy(user)) && (
                 <NavLink to="/users" title="Users" onClick={closeOnNavigate} className={({isActive})=>`sb-link${isActive?" active":""}`}>
                   <span className="sb-icon"><FiUsers size={18}/></span><span className="sb-label">Users</span>
                 </NavLink>
               )}
-              {FULL_ACCESS_ROLES.includes(user?.role) && (
+              {(FULL_ACCESS_ROLES.includes(user?.role) || isMayorOrDeputy(user)) && (
                 <NavLink to="/corporators" title="Corporators & Office Bearers" onClick={closeOnNavigate} className={({isActive})=>`sb-link${isActive?" active":""}`}>
                   <span className="sb-icon"><FiUserCheck size={18}/></span><span className="sb-label" style={{ whiteSpace:"normal", lineHeight:1.25 }}>Corporators & Office Bearers</span>
                 </NavLink>
@@ -8633,19 +8633,19 @@ export default function Sidebar() {
               className={({isActive})=>`sb-link-collapsed${isActive?" active":""}`}><FiLayout size={18}/></NavLink>
               )}
               <NavLink to="/meetings" title="Meetings" aria-label="Meetings" className={({isActive})=>`sb-link-collapsed${isActive?" active":""}`}><FiCalendar size={18}/></NavLink>
-              {FULL_ACCESS_ROLES.includes(user?.role) && (
+              {(FULL_ACCESS_ROLES.includes(user?.role) || isMayorOrDeputy(user)) && (
                 <NavLink to="/availability" title="Availability" aria-label="Availability" className={({isActive})=>`sb-link-collapsed${isActive?" active":""}`}><FiCalendar size={18}/></NavLink>
               )}
               {canSeeApplications(user) && (
                 <NavLink to="/allapplication" title="Applications" aria-label="Applications" className={({isActive})=>`sb-link-collapsed${isActive?" active":""}`}><FiFileText size={18}/></NavLink>
               )}
-              {FULL_ACCESS_ROLES.includes(user?.role) && (
+              {(FULL_ACCESS_ROLES.includes(user?.role) || isMayorOrDeputy(user)) && (
                 <NavLink to="/allapplicationcitizens" title="Appointment Applications" aria-label="Appointment Applications" className={({isActive})=>`sb-link-collapsed${isActive?" active":""}`}><FiFileText size={18}/></NavLink>
               )}
-              {FULL_ACCESS_ROLES.includes(user?.role) && (
+              {(FULL_ACCESS_ROLES.includes(user?.role) || isMayorOrDeputy(user)) && (
                 <NavLink to="/users" title="Users" aria-label="Users" className={({isActive})=>`sb-link-collapsed${isActive?" active":""}`}><FiUsers size={18}/></NavLink>
               )}
-              {FULL_ACCESS_ROLES.includes(user?.role) && (
+              {(FULL_ACCESS_ROLES.includes(user?.role) || isMayorOrDeputy(user)) && (
                 <NavLink to="/corporators" title="Corporators & Office Bearers" aria-label="Corporators & Office Bearers" className={({isActive})=>`sb-link-collapsed${isActive?" active":""}`}><FiUserCheck size={18}/></NavLink>
               )}
             </>

@@ -1,14 +1,15 @@
 // ─────────────────────────────────────────────────────────────
 // Role helpers — Applications section कोणाला दिसू नये ते इथे ठरते.
-// Mayor, Dy. Mayor, Corporator (नगरसेवक) → Applications hidden.
+// Corporator (नगरसेवक) → Applications hidden. (Mayor / Dy. Mayor ला आता Applications दिसते)
 // नवीन role add करायचा असेल तर फक्त NO_APPLICATIONS_ROLES मध्ये टाका.
 // ─────────────────────────────────────────────────────────────
 
 const NO_APPLICATIONS_ROLES = [
-  "mayor", "महापौर",
-  "dy mayor", "deputy mayor", "dymayor", "उपमहापौर", "उप महापौर",
   "corporator", "ward councillor", "councillor", "नगरसेवक",
 ];
+
+// Mayor / Dy. Mayor (Dy. Mayor चा role corporator असू शकतो) → Applications दिसते
+const MAYOR_POSTS = ["mayor", "महापौर", "dy mayor", "deputy mayor", "dymayor", "उपमहापौर", "उप महापौर"];
 
 // "Dy. Mayor", "DY MAYOR", "Deputy-Mayor" → सगळे एकसारखे compare होतात
 const normalize = (v) =>
@@ -25,5 +26,6 @@ export const canSeeApplications = (user) => {
   const u = getCurrentUser(user);
   if (!u) return false;
   const values = [u.role, u.designation, u.post, u.officeBearerType].map(normalize);
+  if (values.some((v) => MAYOR_POSTS.includes(v))) return true;
   return !values.some((v) => NO_APPLICATIONS_ROLES.includes(v));
 };

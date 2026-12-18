@@ -2022,7 +2022,8 @@ background:
               {isFullAccess && <p className="pm-subtitle">Sabha Kamkaj manage करा</p>}
             </div>
           </div>
-          {isFullAccess && (
+          {/* Super Admin सारखेच Meeting Department HO (उदा. @inw20) ला पण Create Meeting button */}
+          {(isFullAccess || isMeetingDepartment(authUser)) && (
             <button className="pm-btn-primary pm-btn-create" onClick={openCreateModal}>
               <FiPlus size={17} /> Create Meeting
             </button>
