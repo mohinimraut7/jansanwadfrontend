@@ -41,6 +41,10 @@ const corporatorText = {
   localMeetingMeeting: ["Local Meeting", "स्थानिक सभा"],
   otherMeeting: ["Other Meeting", "इतर सभा"],
   otherMeetingMeeting: ["Other Meeting", "इतर सभा"],
+  meetingDepartment: ["Meeting Department", "सभा विभाग"],
+  totalMeetings: ["Total Meeting", "एकूण सभा"],
+  totalGeneralBody: ["Total General Body Meetings", "एकूण सर्वसाधारण सभा"],
+  totalStandingCommittee: ["Total Standing Committee Meetings", "एकूण स्थायी समिती सभा"],
 };
 
 export default corporatorText;

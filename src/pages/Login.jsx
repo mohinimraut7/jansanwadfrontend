@@ -1043,7 +1043,7 @@ import bgImage from "../assets/bg1.jpeg";
 import axiosInstance from "../services/axiosInstance";
 // import Loader from "../components/common/Loader";
 import Loader from "../components/common/Loader";
-import { isCorporator } from "../utils/corporatorRole";
+import { usesCorporatorHome } from "../utils/corporatorRole";
 import { toast } from "react-toastify";
 
 export default function Login() {
@@ -1124,7 +1124,7 @@ useEffect(() => {
       localStorage.setItem("userRole", data.user.role);
       toast.success("Login successful ✅");
       // navigate("/dashboard");
-      navigate(isCorporator(userPayload) ? "/corporatorhome" : "/dashboard");
+      navigate(usesCorporatorHome(userPayload) ? "/corporatorhome" : "/dashboard");
     } catch (error) {
       const msg = error?.response?.data?.message || "Server error. Backend चालू आहे का?";
       toast.error(msg);

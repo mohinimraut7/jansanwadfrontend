@@ -11,7 +11,7 @@ import NavbarLanding from "./components/common/NavbarLanding";
 import PageLoader from "./components/common/PageLoader";
 import { canSeeApplications } from "./utils/roles";
 import { AuthProvider } from "./context/AuthContext";
-import { isCorporator } from "./utils/corporatorRole";
+import { usesCorporatorHome } from "./utils/corporatorRole";
 
 // ⚡ Lazy loading — प्रत्येक page चा code फक्त तो page उघडल्यावरच download होतो.
 //    पहिला load खूप हलका होतो. UI / functionality मध्ये काहीही बदल नाही.
@@ -96,14 +96,14 @@ function ProtectedRoute() {
 // ✅ Corporator ने /dashboard उघडले तरी Home Page वर जाईल
 function DashboardRoute() {
   const { user } = useSelector((state) => state.auth);
-  return isCorporator(user) ? <Navigate to="/corporatorhome" replace /> : <Dashboard />;
+  return usesCorporatorHome(user) ? <Navigate to="/corporatorhome" replace /> : <Dashboard />;
 }
 
 // ✅ /corporatorhome फक्त corporator साठी
 function CorporatorRoute({ children }) {
   const { user } = useSelector((state) => state.auth);
   if (!user && !localStorage.getItem("authUser")) return <Navigate to="/login" replace />;
-  return isCorporator(user) ? <AuthProvider>{children}</AuthProvider> : <Navigate to="/dashboard" replace />;
+  return usesCorporatorHome(user) ? <AuthProvider>{children}</AuthProvider> : <Navigate to="/dashboard" replace />;
 }
 
 export default function App() {

@@ -8295,7 +8295,7 @@ import logo from "../../assets/vvcmclogo.jpg";
 import { useSidebar } from "./SidebarContext";
 import LanguageToggle from "../../i18n/LanguageToggle";
 import { canSeeApplications } from "../../utils/roles";
-import { isCorporator } from "../../utils/corporatorRole";
+import { usesCorporatorHome } from "../../utils/corporatorRole";
 
 const TEAL_FROM = "#187484";
 const TEAL_TO   = "#0d4f5c";
@@ -8569,12 +8569,12 @@ export default function Sidebar() {
             <>
              
               
-              {isCorporator(user) && (
+              {usesCorporatorHome(user) && (
                 <NavLink to="/corporatorhome" title="Home Page" onClick={closeOnNavigate} className={({isActive})=>`sb-link${isActive?" active":""}`}>
                   <span className="sb-icon"><FiHome size={18}/></span><span className="sb-label">Home Page</span>
                 </NavLink>
               )}
-              {!isCorporator(user) && (
+              {!usesCorporatorHome(user) && (
               <NavLink to="/dashboard" title="Dashboard" onClick={closeOnNavigate}
               className={({isActive})=>`sb-link${isActive?" active":""}`}>
                 <span className="sb-icon"><FiLayout size={18}/></span><span className="sb-label">Dashboard</span>
@@ -8625,10 +8625,10 @@ export default function Sidebar() {
               
               
               
-              {isCorporator(user) && (
+              {usesCorporatorHome(user) && (
                 <NavLink to="/corporatorhome" title="Home Page" aria-label="Home Page" className={({isActive})=>`sb-link-collapsed${isActive?" active":""}`}><FiHome size={18}/></NavLink>
               )}
-              {!isCorporator(user) && (
+              {!usesCorporatorHome(user) && (
               <NavLink to="/dashboard" title="Dashboard" aria-label="Dashboard"
               className={({isActive})=>`sb-link-collapsed${isActive?" active":""}`}><FiLayout size={18}/></NavLink>
               )}
