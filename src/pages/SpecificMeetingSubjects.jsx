@@ -1022,7 +1022,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import axiosInstance from "../services/axiosInstance";
-import { isMeetingDepartment } from "../utils/corporatorRole";
+import { isMeetingDepartment, isPlainCorporator } from "../utils/corporatorRole";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 
@@ -1109,6 +1109,13 @@ const [actionTakenLoading, setActionTakenLoading] = useState(false);
 const authUser     = getAuthUser();
 const userRole     = authUser?.role || "";
 const isFullAccess = FULL_ACCESS_ROLES.includes(userRole);
+// नगरसेवक (Mayor / Dy. Mayor नाही) → Subject Activity Log दाखवायचा नाही
+const hideSubjectLog = isPlainCorporator(authUser);
+
+  // ── विषयाची PDF (meeting agenda सारखी) ──
+  const MAX_SUBJECT_PDFS = 5;
+  const [subjectPdfFiles, setSubjectPdfFiles]           = useState([]); // नवीन निवडलेल्या
+  const [existingSubjectFiles, setExistingSubjectFiles] = useState([]); // आधी upload झालेल्या
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 640);
@@ -1210,6 +1217,8 @@ const isFullAccess = FULL_ACCESS_ROLES.includes(userRole);
   const openAddModal = () => {
     setEditSubjectIdx(null);
     setSubjectForm(emptySubjectForm);
+    setSubjectPdfFiles([]);
+    setExistingSubjectFiles([]);
     setShowModal(true);
   };
 
@@ -1222,6 +1231,8 @@ const isFullAccess = FULL_ACCESS_ROLES.includes(userRole);
       decisionInMeeting:  sub.decisionInMeeting || "",
       tagTo:              Array.isArray(sub.tagTo) ? sub.tagTo : [],
     });
+    setSubjectPdfFiles([]);
+    setExistingSubjectFiles(Array.isArray(sub.subjectFiles) ? sub.subjectFiles : []);
     setShowModal(true);
   };
 
@@ -1242,6 +1253,9 @@ const handleSaveSubject = async () => {
       fd.append("subjectType",       subjectForm.subjectType       || "");
       fd.append("decisionInMeeting", subjectForm.decisionInMeeting || "");
       fd.append("tagTo",             JSON.stringify(subjectForm.tagTo));
+      // विषयाची PDF — ठेवलेल्या जुन्या + नवीन
+      fd.append("existingSubjectFiles", JSON.stringify(existingSubjectFiles));
+      subjectPdfFiles.forEach(f => fd.append("subjectFiles", f));
 
       const res  = await axiosInstance.put(`/updateMeeting/updateSubject/${subjectId}`, fd);
       const data = res.data;
@@ -1276,6 +1290,20 @@ if (meetingInfo?.meetingTime) fd.append("meetingTime", meetingInfo.meetingTime);
       const res  = await axiosInstance.put(`/updateMeeting/${selectedMeetingId}`, fd);
       const data = res.data;
 
+      // नवीन विषयासोबत PDF निवडली असेल तर ती त्या विषयाला upload करा
+      if (data.success && subjectPdfFiles.length > 0) {
+        try {
+          const pfd = new FormData();
+          pfd.append("subjectName",       newSubject.subjectName       || "");
+          pfd.append("subjectType",       newSubject.subjectType       || "");
+          pfd.append("decisionInMeeting", newSubject.decisionInMeeting || "");
+          pfd.append("tagTo",             JSON.stringify(newSubject.tagTo || []));
+          pfd.append("existingSubjectFiles", JSON.stringify([]));
+          subjectPdfFiles.forEach(f => pfd.append("subjectFiles", f));
+          await axiosInstance.put(`/updateMeeting/updateSubject/${newSubject.subjectId}`, pfd);
+        } catch { showToast("Subject added, PDF upload failed", "error"); }
+      }
+
       if (data.success) {
         showToast("Subject added!");
         setShowModal(false);
@@ -1308,6 +1336,44 @@ if (meetingInfo?.meetingTime) fd.append("meetingTime", meetingInfo.meetingTime);
     } catch { showToast("Server error", "error"); }
     finally { setLoading(false); }
   };
+
+  // ── विषयाची PDF उघडा (agenda सारखेच /getSignedFileUrl, नाहीतर direct URL) ──
+  const openSubjectPdf = async (url) => {
+    const win = window.open("", "_blank");
+    try {
+      const res  = await axiosInstance.post("/getSignedFileUrl", { fileUrl: url }, { responseType: "blob" });
+      const blob = new Blob([res.data], { type: "application/pdf" });
+      const blobUrl = URL.createObjectURL(blob);
+      if (win) win.location.href = blobUrl; else window.open(blobUrl, "_blank");
+    } catch {
+      if (win) win.location.href = url; else window.open(url, "_blank");
+    }
+  };
+
+  const pdfName = (url, idx) => {
+    const raw = decodeURIComponent(String(url).split("/").pop()?.split("?")[0] || "");
+    return raw || `PDF ${idx + 1}`;
+  };
+
+  // Subjects table / card मध्ये विषयाखाली PDF buttons
+  const renderSubjectPdfs = (sub) => (
+    Array.isArray(sub.subjectFiles) && sub.subjectFiles.length > 0 ? (
+      <div className="sms-pdf-row">
+        {sub.subjectFiles.map((url, idx) => (
+          <button key={idx} type="button" className="sms-pdf-btn" title={pdfName(url, idx)} onClick={() => openSubjectPdf(url)}>
+            📄 PDF {sub.subjectFiles.length > 1 ? idx + 1 : ""}
+          </button>
+        ))}
+      </div>
+    ) : null
+  );
+
+  // Subject name — नगरसेवकाला Activity Log link नाही, फक्त नाव
+  const renderSubjectName = (sub) => (
+    hideSubjectLog
+      ? <span>{sub.subjectName || "-"}</span>
+      : <button type="button" className="sms-subject-link" onClick={() => openSubjectLog(sub)}>{sub.subjectName || "-"}</button>
+  );
 
   const handleTagChange = (dept) => {
     setSubjectForm(f => ({
@@ -1533,6 +1599,9 @@ const handleSaveActionTaken = async () => {
           text-decoration: none; transition: background 0.15s;
         }
         .sms-back-btn:hover { background: #e4f2e8; border-color: #1a7a4a; }
+        .sms-pdf-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .sms-pdf-btn { font-family: 'Nunito Sans', sans-serif; font-size: 11.5px; font-weight: 700; background: #fdecea; color: #c0392b; border: 1.5px solid #f5c6c0; border-radius: 6px; padding: 2px 8px; cursor: pointer; white-space: nowrap; }
+        .sms-pdf-btn:hover { background: #c0392b; color: #fff; }
         .sms-subject-link { background: none; border: none; padding: 0; font: inherit; color: #187484; text-align: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
       `}</style>
 
@@ -1632,7 +1701,7 @@ const handleSaveActionTaken = async () => {
                           <button className="sms-btn-delete" onClick={() => setDeleteConfirm(realIdx)}>🗑️</button>
                         </div>
                       </div>
-                      <div className="sms-card-row"><span className="sms-card-label">Subject Name</span><span style={{ fontWeight: 600 }}><button type="button" className="sms-subject-link" onClick={() => openSubjectLog(sub)}>{sub.subjectName || "-"}</button></span></div>
+                      <div className="sms-card-row"><span className="sms-card-label">Subject Name</span><span style={{ fontWeight: 600 }}>{renderSubjectName(sub)}{renderSubjectPdfs(sub)}</span></div>
                       <div className="sms-card-row"><span className="sms-card-label">Subject Type</span><span className="sms-type-pill">{sub.subjectType || "-"}</span></div>
                       <div className="sms-card-row"><span className="sms-card-label">Decision</span><DecisionBadge val={sub.decisionInMeeting} /></div>
 
@@ -1694,7 +1763,7 @@ const handleSaveActionTaken = async () => {
                       <tr key={i}>
                         <td>{i + 1}</td>
                         <td><span className="sms-sub-id">{sub.subjectId || getSubjectId(meetingInfo?.meetingNumber, realIdx)}</span></td>
-                        <td style={{ maxWidth: 260, fontWeight: 600 }}><button type="button" className="sms-subject-link" onClick={() => openSubjectLog(sub)}>{sub.subjectName || "-"}</button></td>
+                        <td style={{ maxWidth: 260, fontWeight: 600 }}>{renderSubjectName(sub)}{renderSubjectPdfs(sub)}</td>
                         <td><span className="sms-type-pill">{sub.subjectType || "-"}</span></td>
                         <td><DecisionBadge val={sub.decisionInMeeting} /></td>
                         <td style={{ maxWidth: 180 }}>
@@ -1878,6 +1947,68 @@ const handleSaveActionTaken = async () => {
                     )}
                   </div>
                 )}
+
+                {/* Subject PDF — meeting agenda upload सारखेच */}
+                <div style={{ display: "flex", flexDirection: "column", gridColumn: isMobile ? "1" : "span 2" }}>
+                  <label className="sms-label">Subject PDF <span style={{ fontSize: 11.5, fontWeight: 600, color: "#8a9a90" }}>(फक्त PDF, max {MAX_SUBJECT_PDFS})</span></label>
+
+                  {/* आधी upload झालेल्या PDF */}
+                  {existingSubjectFiles.length > 0 && (
+                    <div style={{ marginBottom: 8, display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      {existingSubjectFiles.map((url, idx) => (
+                        <div key={idx} style={{ display: "flex", alignItems: "center", gap: 4, background: "#e6f4ec", border: "1px solid #c8e0cc", borderRadius: 6, padding: "3px 8px" }}>
+                          <button type="button" onClick={() => openSubjectPdf(url)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#1a6640" }}>📄 PDF {idx + 1}</button>
+                          <button type="button"
+                            onClick={() => setExistingSubjectFiles(prev => prev.filter((_, i) => i !== idx))}
+                            style={{ background: "#fdecea", color: "#c0392b", border: "none", borderRadius: 4, padding: "1px 5px", cursor: "pointer", fontSize: 11, fontWeight: 700 }}
+                          >✕</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Choose PDF */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <label style={{
+                      fontFamily: "'Nunito Sans', sans-serif", fontSize: 13, fontWeight: 700,
+                      background: "#e6f4ec", color: "#1a6640", border: "1.5px solid #c8e0cc",
+                      borderRadius: 7, padding: "6px 14px", cursor: "pointer",
+                    }}>
+                      📁 Choose PDF
+                      <input
+                        type="file"
+                        multiple
+                        accept=".pdf,application/pdf"
+                        style={{ display: "none" }}
+                        onChange={e => {
+                          const selected = Array.from(e.target.files || []);
+                          e.target.value = "";
+                          if (selected.some(f => f.type !== "application/pdf" && !/\.pdf$/i.test(f.name))) { showToast("फक्त PDF file निवडा", "error"); return; }
+                          if (existingSubjectFiles.length + subjectPdfFiles.length + selected.length > MAX_SUBJECT_PDFS) { showToast(`Maximum ${MAX_SUBJECT_PDFS} PDF allowed!`, "error"); return; }
+                          setSubjectPdfFiles(prev => [...prev, ...selected]);
+                        }}
+                      />
+                    </label>
+                    <span style={{ fontSize: 12, color: "#8a9a90" }}>
+                      {existingSubjectFiles.length + subjectPdfFiles.length}/{MAX_SUBJECT_PDFS} PDF
+                    </span>
+                  </div>
+
+                  {/* नवीन निवडलेल्या PDF */}
+                  {subjectPdfFiles.length > 0 && (
+                    <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      {subjectPdfFiles.map((f, idx) => (
+                        <div key={idx} style={{ display: "flex", alignItems: "center", gap: 4, background: "#fff8e1", border: "1px solid #ffe082", borderRadius: 6, padding: "3px 8px" }}>
+                          <span style={{ fontSize: 12, fontWeight: 600, color: "#7a5a00" }}>📄 {f.name}</span>
+                          <button type="button"
+                            onClick={() => setSubjectPdfFiles(prev => prev.filter((_, i) => i !== idx))}
+                            style={{ background: "#fdecea", color: "#c0392b", border: "none", borderRadius: 4, padding: "1px 5px", cursor: "pointer", fontSize: 11, fontWeight: 700 }}
+                          >✕</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
               </div>
 

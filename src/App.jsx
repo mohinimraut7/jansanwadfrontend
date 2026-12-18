@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate} from "react-router-dom";
+import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, lazy, Suspense } from "react";
 
@@ -11,7 +11,7 @@ import NavbarLanding from "./components/common/NavbarLanding";
 import PageLoader from "./components/common/PageLoader";
 import { canSeeApplications } from "./utils/roles";
 import { AuthProvider } from "./context/AuthContext";
-import { usesCorporatorHome } from "./utils/corporatorRole";
+import { usesCorporatorHome, isPlainCorporator } from "./utils/corporatorRole";
 
 // ⚡ Lazy loading — प्रत्येक page चा code फक्त तो page उघडल्यावरच download होतो.
 //    पहिला load खूप हलका होतो. UI / functionality मध्ये काहीही बदल नाही.
@@ -99,6 +99,14 @@ function DashboardRoute() {
   return usesCorporatorHome(user) ? <Navigate to="/corporatorhome" replace /> : <Dashboard />;
 }
 
+// ✅ नगरसेवक (Corporator) ला Subject Activity Log नाही — URL टाकला तरी त्या सभेच्या Subjects page वर परत
+//    Mayor / Dy. Mayor / Meeting Department / बाकी roles ला log आधीसारखाच दिसतो
+function SubjectLogRoute({ children }) {
+  const { user } = useSelector((state) => state.auth);
+  const { meetingId } = useParams();
+  return isPlainCorporator(user) ? <Navigate to={`/proceedingsmeeting/${meetingId}`} replace /> : children;
+}
+
 // ✅ /corporatorhome फक्त corporator साठी
 function CorporatorRoute({ children }) {
   const { user } = useSelector((state) => state.auth);
@@ -163,7 +171,7 @@ export default function App() {
           <Route path="/meetingsubjects"               element={<SpecificMeetingSubjects />} />
           <Route path="/proceedingsmeeting/:meetingId" element={<SpecificMeetingSubjects />} />
           <Route path="/proceedingsmeeting"            element={<SpecificMeetingSubjects />} />
-          <Route path="/subjectactivitylog/:meetingId/:subjectId" element={<SubjectActivityLog />} />
+          <Route path="/subjectactivitylog/:meetingId/:subjectId" element={<SubjectLogRoute><SubjectActivityLog /></SubjectLogRoute>} />
           <Route path="/allapplication"                element={<ApplicationsRoute><AllApplication /></ApplicationsRoute>} />
           <Route path="/allapplicationcitizens"        element={<ApplicationCitizens />} />
           <Route path="/availability"                  element={<Availability />} />

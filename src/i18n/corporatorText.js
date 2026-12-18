@@ -45,6 +45,10 @@ const corporatorText = {
   totalMeetings: ["Total Meeting", "एकूण सभा"],
   totalGeneralBody: ["Total General Body Meetings", "एकूण सर्वसाधारण सभा"],
   totalStandingCommittee: ["Total Standing Committee Meetings", "एकूण स्थायी समिती सभा"],
+
+  // ── Mayor / Deputy Mayor Home Page ──
+  mayorOffice: ["Mayor's Office", "महापौर कार्यालय"],
+  deputyMayorOffice: ["Deputy Mayor's Office", "उपमहापौर कार्यालय"],
 };
 
 export default corporatorText;

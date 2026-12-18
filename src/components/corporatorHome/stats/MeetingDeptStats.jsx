@@ -3,14 +3,14 @@ import { CalendarDays, Users } from "lucide-react";
 import { selectMeetingCounts } from "../../../redux/selectors/corporatorHomeSelectors";
 import { useText } from "../../../hooks/useText";
 
-// Meeting Department HO साठी Home Page च्या वर 3 stat cards (purple / orange / teal)
+// Meeting Department HO / Mayor / Dy. Mayor साठी Home Page च्या वर 2 stat cards (orange / teal)
+// "Total Meeting" card काढून टाकले
 const CARDS = [
-  { key: "total", label: "totalMeetings", bg: "#F1EBFD", border: "#E2D6FA", circle: "#E4D9FB", icon: "#7C3AED", value: "#1E1550", bar: "linear-gradient(180deg,#FFC93C,#F59E0B)" },
   { key: "general", label: "totalGeneralBody", bg: "#FFF3E6", border: "#FBE1C4", circle: "#FDE3C6", icon: "#EA7A0C", value: "#6D28D9", bar: "linear-gradient(180deg,#FFC93C,#F59E0B)" },
   { key: "standing", label: "totalStandingCommittee", bg: "#EAF7F6", border: "#D3EEEC", circle: "#D6F0EE", icon: "#138A8A", value: "#0B1F3A", bar: "linear-gradient(180deg,#B5E655,#7CC42A)" },
 ];
 
-export default function MeetingDeptStats({ status }) {
+export default function MeetingDeptStats({ status, title = "meetingDepartment" }) {
   const { t } = useText();
   const counts = useSelector(selectMeetingCounts);
   const ready = status === "ready";
@@ -20,11 +20,11 @@ export default function MeetingDeptStats({ status }) {
       <h1 className="mb-4 flex items-center gap-3 text-base font-semibold uppercase text-[#E8890C] md:text-lg">
         <span className="h-[2px] w-5 bg-civic-sun" />
         <CalendarDays className="h-6 w-6 shrink-0" aria-hidden="true" />
-        {t("meetingDepartment")}
+        {t(title)}
         <span className="h-[2px] flex-1 bg-civic-sun" />
       </h1>
 
-      <div className="grid gap-4 md:grid-cols-3 md:gap-5">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-5">
         {CARDS.map((c) => (
           <article key={c.key}
             className="relative flex min-w-0 items-center gap-4 overflow-hidden rounded-2xl border-2 py-4 pl-6 pr-4 shadow-civic md:gap-5 md:py-5"

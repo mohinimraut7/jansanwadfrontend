@@ -31,9 +31,14 @@
 import { createSelector } from "@reduxjs/toolkit";
 import { dateKey } from "../../utils/meetingFormat";
 import { typeOf } from "../../utils/meetingTypes";
-import { isMeetingDepartment } from "../../utils/corporatorRole";
+import { isMeetingDepartment, isMayorOrDeputy, visibleMeetingTypes } from "../../utils/corporatorRole";
 
-const all = (s) => s.corporatorHome.meetings; // backend कडून तारखेनुसार (जुनी → नवीन)
+// backend कडून तारखेनुसार (जुनी → नवीन). User ला ज्या सभांचा right आहे त्याच ठेवतो
+// (General Body only → फक्त General Body; Standing Committee right → दोन्ही)
+const all = createSelector([(s) => s.corporatorHome.meetings, (s) => s.auth?.user], (list, user) => {
+  const types = visibleMeetingTypes(user);
+  return (list || []).filter((m) => { const id = typeOf(m).id; return !["general", "standing"].includes(id) || types.includes(id); });
+});
 const category = (s) => s.corporatorHome.category;
 const selectedId = (s) => s.corporatorHome.selectedId;
 
@@ -77,7 +82,7 @@ export const selectShownByType = createSelector([all, selectedId, selectLatestBy
 export const selectShowsTwoCards = createSelector([all, (s) => s.auth?.user], (list, user) => {
   const general = user?.isGeneralBodyMember !== false;
   const standing = Boolean(user?.isStandingCommitteeMember) || list.some((m) => typeOf(m).id === "standing");
-  return isMeetingDepartment(user) || (general && standing);
+  return isMeetingDepartment(user) || isMayorOrDeputy(user) || (general && standing);
 });
 
 // Meeting Department HO च्या Home Page वरील 3 stat cards साठी: एकूण / General Body / Standing Committee सभा

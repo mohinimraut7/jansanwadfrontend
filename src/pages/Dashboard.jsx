@@ -1473,6 +1473,7 @@ import { useNavigate } from "react-router-dom";
 import axiosInstance from "../services/axiosInstance";
 import citizenAxios from "../services/citizenAxios";
 import axios from "axios";
+import { isMayorOrDeputy } from "../utils/corporatorRole";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -2182,7 +2183,8 @@ function MeetingProgressPanel({ meetings = [], scopeLabel, onOpen }) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Dashboard
 // ─────────────────────────────────────────────────────────────────────────────
-export default function Dashboard() {
+// embedded = Mayor / Dy. Mayor च्या Home Page वर खाली दाखवण्यासाठी (header, top cards, footer शिवाय — बाकी UI / functionality as it is)
+export default function Dashboard({ embedded = false }) {
   const navigate = useNavigate();
   const { user } = useSelector(s => s.auth);
 
@@ -2219,11 +2221,13 @@ export default function Dashboard() {
   const authUser     = getAuthUser();
   const userRole     = authUser?.role || "";
   const userDept     = authUser?.departmentName || "";
-  const isFullAccess = FULL_ACCESS_ROLES.includes(userRole);
+  // Mayor / Dy. Mayor (Dy. Mayor चा role corporator असू शकतो) → Full access dashboard sections
+  const mayorOrDeputy = isMayorOrDeputy(authUser);
+  const isFullAccess = FULL_ACCESS_ROLES.includes(userRole) || mayorOrDeputy;
   // नगरसेवक (Ward Councillor) — category All: सर्व विभागांचे meeting विषय दिसतात
   // const isCouncillor = userRole === "Ward Councillor";
 
-    const isCouncillor = ["corporator", "ward councillor"].includes(String(userRole || "").toLowerCase());
+    const isCouncillor = !mayorOrDeputy && ["corporator", "ward councillor"].includes(String(userRole || "").toLowerCase());
   const seesAllDepts = isFullAccess || isCouncillor;
 
   // ── Fetch Inward (dept-filtered for dept users) ───────────────────────────
@@ -2419,8 +2423,8 @@ export default function Dashboard() {
     : "Meetings assigned to you";
 
   return (
-    <div className="js-dash" style={{minHeight:"100vh",position:"relative",overflow:"hidden",
-      background:"linear-gradient(to bottom,#F1F7F8,#FFFFFF 60%,#EAF5F7)",
+    <div className="js-dash" style={{minHeight:embedded?"auto":"100vh",position:"relative",overflow:"hidden",
+      background:embedded?"transparent":"linear-gradient(to bottom,#F1F7F8,#FFFFFF 60%,#EAF5F7)",
       fontFamily:"Inter,'Segoe UI',sans-serif",color:P.text}}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap');
@@ -2541,14 +2545,19 @@ export default function Dashboard() {
         @media (prefers-reduced-motion: reduce){
           *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
         }
+        /* Mayor / Dy. Mayor Home Page मध्ये (embedded) — बाहेरचे padding Home Page देते */
+        .js-dash .dash-pad.dash-embed{padding:0!important;}
       `}</style>
 
       {/* soft glow blobs */}
+      {!embedded && <>
       <div aria-hidden="true" style={{position:"absolute",width:340,height:340,left:-120,top:-100,borderRadius:"50%",background:"rgba(39,174,192,.14)",filter:"blur(80px)",pointerEvents:"none"}}/>
       <div aria-hidden="true" style={{position:"absolute",width:300,height:300,right:-100,bottom:80,borderRadius:"50%",background:"rgba(246,160,33,.10)",filter:"blur(80px)",pointerEvents:"none"}}/>
+      </>}
 
-      <div className="dash-pad" style={{padding:"22px 26px",maxWidth:1440,margin:"0 auto",position:"relative",zIndex:1}}>
+      <div className={`dash-pad${embedded ? " dash-embed" : ""}`} style={{padding:embedded?0:"22px 26px",maxWidth:1440,margin:"0 auto",position:"relative",zIndex:1}}>
 
+        {!embedded && <>
         {/* Accent bar */}
         <div style={{height:2,background:`linear-gradient(90deg,${P.teal},${P.gold})`,borderRadius:99,marginBottom:22}}/>
 
@@ -2579,6 +2588,7 @@ export default function Dashboard() {
             <div style={{...ghostBtn,cursor:"default"}}>This year ▾</div>
           </div>
         </div>
+        </>}
 
         {loading ? (
           <div style={{textAlign:"center",padding:80,color:P.teal,fontWeight:600,fontSize:14}}>Loading dashboard…</div>
@@ -2590,6 +2600,7 @@ export default function Dashboard() {
             {!meetingLoading && (
               <div className="dc" style={{ animationDelay: "0s", marginBottom: 20 }}>
 
+                {!embedded && <>
                 {/* Section header */}
                 <div className="mtg-sec-hd" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18, flexWrap: "wrap", gap: 10 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
@@ -2622,6 +2633,7 @@ export default function Dashboard() {
                     <StatCard key={i} label={c.label} value={c.value} from={c.from} to={c.to} spark={c.spark} delay={i*.06}/>
                   ))}
                 </div>
+                </>}
 
                 {/* ── Meeting-wise subject progress (सर्व roles — role नुसार filter) ── */}
                 <MeetingProgressPanel
@@ -2994,11 +3006,11 @@ export default function Dashboard() {
             )}
 
             {/* Footer */}
-            <div style={{textAlign:"center",color:P.muted,fontSize:12,padding:"20px 0 6px"}}>
+            {!embedded && <div style={{textAlign:"center",color:P.muted,fontSize:12,padding:"20px 0 6px"}}>
               © {new Date().getFullYear()} Vasai-Virar City Municipal Corporation · Janata Darbar System
               <span style={{margin:"0 8px",color:P.gold}}>◆</span>
               स्थापना : ३ जुलै २००९
-            </div>
+            </div>}
           </>
         )}
       </div>
